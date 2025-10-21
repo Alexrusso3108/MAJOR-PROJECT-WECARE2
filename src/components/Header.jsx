@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
-export default function Header({ onCreateCampaign, onViewChange }) {
+export default function Header({ onCreateCampaign, onViewChange, authenticatedUser }) {
+  const { signOut } = useAuth();
   const [account, setAccount] = useState("");
   const [chainId, setChainId] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -100,6 +102,24 @@ export default function Header({ onCreateCampaign, onViewChange }) {
           <span className="bg-green-400/20 text-green-900 px-3 py-1 rounded-lg font-mono text-sm shadow border border-green-400/30">
             Chain ID: {chainId}
           </span>
+        )}
+        
+        {/* User Profile and Logout */}
+        {authenticatedUser && (
+          <>
+            <span className="bg-white/20 text-white px-3 py-1 rounded-lg text-sm shadow border border-white/30">
+              👤 {authenticatedUser.name}
+            </span>
+            <button
+              onClick={() => {
+                signOut();
+                window.location.reload();
+              }}
+              className="bg-red-500/80 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition-all duration-150"
+            >
+              Logout
+            </button>
+          </>
         )}
       </div>
     </header>

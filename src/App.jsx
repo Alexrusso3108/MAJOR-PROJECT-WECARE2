@@ -7,9 +7,14 @@ import CreateCampaignModal from "./components/CreateCampaignModal";
 import CampaignList from "./components/CampaignList";
 import RecentDonations from "./components/RecentDonations";
 import MyCampaignList from "./components/MyCampaignList";
+import AuthPage from "./components/AuthPage";
 import { getContract } from "./web3";
+import Loader from "./components/Loader";
+import { useAuth } from "./contexts/AuthContext";
 
 function App() {
+  const { user, loading: authLoading } = useAuth();
+  const [authenticatedUser, setAuthenticatedUser] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -99,12 +104,30 @@ function App() {
     setActiveView(view);
   };
 
+  const handleAuthSuccess = (userData) => {
+    setAuthenticatedUser(userData);
+  };
+
+  // Show auth page if not authenticated
+  if (authLoading) {
+    return <Loader />;
+  }
+
+  if (!authenticatedUser) {
+    return <AuthPage onAuthSuccess={handleAuthSuccess} />;
+  }
+
   const activeCampaigns = campaigns.filter(c => !c.withdrawn);
   const myActiveCampaigns = campaigns.filter(c => !c.withdrawn && c.owner === currentAccount);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-indigo-50 to-purple-100">
-      <Header onCreateCampaign={() => setShowModal(true)} onViewChange={handleViewChange} />
+      {loading && <Loader />}
+      <Header 
+        onCreateCampaign={() => setShowModal(true)} 
+        onViewChange={handleViewChange}
+        authenticatedUser={authenticatedUser}
+      />
       <CreateCampaignModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}
@@ -183,19 +206,7 @@ function App() {
         </div>
 
         {/* Recent Donations Section */}
-        <section className="bg-white/80 rounded-3xl shadow-lg px-6 py-8 border border-gray-100">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Recent Donations</h2>
-            <div className="text-sm text-gray-500">Real-time updates from our community</div>
-          </div>
-          {loading ? (
-            <div className="text-center text-lg text-gray-500 py-4">Loading donations...</div>
-          ) : donations.length === 0 ? (
-            <div className="text-center text-gray-400 py-4 text-lg">No donations yet. Be the first to contribute!</div>
-          ) : (
-            <RecentDonations donations={donations} />
-          )}
-        </section>
+        
       </main>
 
       {/* Footer */}
